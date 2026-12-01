@@ -1,0 +1,261 @@
+
+---
+*© 2026 Levent Albayrak. Distributed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*
+
+# Real Data Example — Iris Flowers
+
+
+## Table of Contents
+1. [The Iris Data Set](#1-the-iris-data-set)
+2. [Getting the Data](#2-getting-the-data)
+3. [Loading the Sheet](#3-loading-the-sheet)
+4. [Histogram — Distribution of Petal Length](#4-histogram--distribution-of-petal-length)
+5. [Scatter Plot — Petal Length vs Petal Width](#5-scatter-plot--petal-length-vs-petal-width)
+6. [Scatter Plot — One Color per Species](#6-scatter-plot--one-color-per-species)
+7. [Bar Plot — Average Petal Length per Species](#7-bar-plot--average-petal-length-per-species)
+8. [Pandas vs Excel — Summary](#8-pandas-vs-excel--summary)
+
+---
+
+## 1. The Iris Data Set
+
+The examples in `pandas_matplotlib.md` use tiny made-up lists. Now we use a real data set: the famous **Iris flower data set**. A botanist measured 150 iris flowers from three species: *setosa*, *versicolor* and *virginica*. For every flower there are four measurements in centimeters: sepal length, sepal width, petal length and petal width.
+
+Think of it as one Excel sheet with 150 rows (one per flower) and 5 columns.
+
+The full runnable script is `code/iris_plots.py`.
+
+---
+
+## 2. Getting the Data
+
+Download the file once and save it as `iris.csv` in the same folder as your script:
+
+https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv
+
+(A copy is already in `code/iris.csv`.) The first lines look like this:
+
+```
+sepal_length,sepal_width,petal_length,petal_width,species
+5.1,3.5,1.4,0.2,setosa
+4.9,3.0,1.4,0.2,setosa
+4.7,3.2,1.3,0.2,setosa
+```
+
+The first line is the header (the column names), like row 1 in Excel. Every other line is one flower.
+
+---
+
+## 3. Loading the Sheet
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv('iris.csv')
+print(df.head())
+```
+
+Output:
+```
+   sepal_length  sepal_width  petal_length  petal_width species
+0           5.1          3.5           1.4          0.2  setosa
+1           4.9          3.0           1.4          0.2  setosa
+2           4.7          3.2           1.3          0.2  setosa
+3           4.6          3.1           1.5          0.2  setosa
+4           5.0          3.6           1.4          0.2  setosa
+```
+
+**In Excel:** this is *File → Open → iris.csv*. `df` is the whole sheet, and `df.head()` is looking at the first 5 rows.
+
+This is a real CSV file (comma-separated), so you do **not** need `sep='\t'` as you did for the TSV file in `pandas_matplotlib.md`.
+
+> **Common gotcha — file not found:** `pd.read_csv('iris.csv')` looks for the file in the folder you are **running Python from**, not necessarily the folder the script is in. `cd` into the folder that holds `iris.csv` before running the script (see lecture 8, *Paths and Running Scripts*).
+
+> **Common gotcha — plots drawing on top of each other:** Matplotlib keeps drawing on the same canvas until you clear it. When a script makes several plots, call `plt.clf()` (clear figure) after each `plt.savefig(...)`. Otherwise the second image also contains the first plot.
+
+---
+
+## 4. Histogram — Distribution of Petal Length
+
+Question: *"What petal lengths did we see, and how often?"* That is one column with many observations, so we use a **histogram**.
+
+```python
+petal_length = df['petal_length']   # select one column
+
+plt.hist(petal_length, bins=20)
+plt.title('Iris Petal Lengths')
+plt.xlabel('Petal length (cm)')
+plt.ylabel('Number of flowers')
+plt.savefig('iris_histogram.png')
+plt.clf()
+```
+
+**In Excel:** `df['petal_length']` is clicking the column header to select column C. `plt.hist(...)` is *Insert → Chart → Histogram* with that column selected. `bins=20` is like setting *Number of bins = 20* in the axis options.
+
+**What you see:** two separate peaks. There is a tall, narrow peak around 1.5 cm and a wide one around 4–6 cm, with a gap between 2 and 3 cm where there are no flowers at all. This is the "hidden groups" idea from the highway-speed example in `plots.md`: the histogram shows at least two kinds of flowers, and we never told it about species. We will find out which ones in the next plot.
+
+---
+
+## 5. Scatter Plot — Petal Length vs Petal Width
+
+Question: *"Do flowers with longer petals also have wider petals?"* That is two measurements of the same flower, so we use a **scatter plot**.
+
+```python
+petal_width = df['petal_width']
+
+plt.scatter(petal_length, petal_width)
+plt.title('Petal Length vs Petal Width')
+plt.xlabel('Petal length (cm)')
+plt.ylabel('Petal width (cm)')
+plt.savefig('iris_scatter.png')
+plt.clf()
+```
+
+**In Excel:** select columns C and D together, then *Insert → Scatter*. Row 2 becomes one dot, row 3 another dot, and so on. Pandas pairs the two columns row by row in exactly the same way.
+
+**What you see:** the dots go up and to the right. Longer petals come with wider petals.
+
+---
+
+## 6. Scatter Plot — One Color per Species
+
+Now we want each species in its own color. In Excel you would use **AutoFilter** on the species column: show only *setosa*, then only *versicolor*, then only *virginica*. In Pandas this is the filtering from `pandas_matplotlib.md` section 9:
+
+```python
+setosa     = df[df['species'] == 'setosa']
+versicolor = df[df['species'] == 'versicolor']
+virginica  = df[df['species'] == 'virginica']
+```
+
+How to read `df[df['species'] == 'setosa']`:
+1. `df['species']` selects the species column.
+2. `== 'setosa'` checks every row and gives `True` or `False` for each one.
+3. `df[...]` keeps only the rows that are `True`.
+
+Each of `setosa`, `versicolor` and `virginica` is now a smaller sheet with only 50 rows, like the result of an AutoFilter. You can select columns from it in the same way:
+
+```python
+plt.scatter(setosa['petal_length'], setosa['petal_width'], label='setosa')
+plt.scatter(versicolor['petal_length'], versicolor['petal_width'], label='versicolor')
+plt.scatter(virginica['petal_length'], virginica['petal_width'], label='virginica')
+
+plt.title('Petal Length vs Petal Width by Species')
+plt.xlabel('Petal length (cm)')
+plt.ylabel('Petal width (cm)')
+plt.legend()                       # the box that explains the colors
+plt.savefig('iris_scatter_species.png')
+plt.clf()
+```
+
+Calling `plt.scatter` three times before saving draws three groups of dots on the same plot. Matplotlib gives each call a different color automatically. `label=` names each group, and `plt.legend()` shows those names.
+
+**In Excel:** this is a scatter chart with three *series*, one per species (*Select Data → Add Series*).
+
+**What you see:** three clusters. Setosa sits alone in the bottom-left corner (small petals). Versicolor and virginica are close together and overlap a little. This explains the histogram: the small peak was setosa, and the big peak was the other two species mixed together.
+
+---
+
+## 7. Bar Plot — Average Petal Length per Species
+
+Question: *"What is the average petal length of each species?"* That is one number per category, so we use a **bar plot**.
+
+We already have the three filtered sheets from section 6. Select the petal length column of each and take the average:
+
+```python
+setosa_avg     = setosa['petal_length'].mean()
+versicolor_avg = versicolor['petal_length'].mean()
+virginica_avg  = virginica['petal_length'].mean()
+
+print("setosa:", setosa_avg)
+print("versicolor:", versicolor_avg)
+print("virginica:", virginica_avg)
+```
+
+Output:
+```
+setosa: 1.4620000000000002
+versicolor: 4.26
+virginica: 5.5520000000000005
+```
+
+(The `...0002` at the end is normal floating-point rounding. Use `round(setosa_avg, 2)` if you want `1.46`.)
+
+**In Excel:** filter the sheet to *setosa*, then type `=AVERAGE(C:C)` (or in one step without filtering: `=AVERAGEIF(E:E, "setosa", C:C)`). Repeat for the other two species. You end up with a small table of three names and three averages.
+
+We build that small table as two Python lists and plot it:
+
+```python
+species  = ['setosa', 'versicolor', 'virginica']
+averages = [setosa_avg, versicolor_avg, virginica_avg]
+
+plt.bar(species, averages)
+plt.title('Average Petal Length by Species')
+plt.xlabel('Species')
+plt.ylabel('Average petal length (cm)')
+plt.savefig('iris_bar.png')
+plt.clf()
+```
+
+**In Excel:** select the small 3-row table and choose *Insert → Column Chart*.
+
+**What you see:** virginica has the longest petals and setosa by far the shortest. You could reorder the bars and the meaning would not change. That is the bar plot vs histogram difference from `plots.md`.
+
+> **Shortcut: `groupby`**
+>
+> "Filter each category, then average a column" is so common that Pandas has a one-line shortcut for it:
+>
+> ```python
+> averages = df.groupby('species')['petal_length'].mean()
+> print(averages)
+> ```
+>
+> Output:
+> ```
+> species
+> setosa        1.462
+> versicolor    4.260
+> virginica     5.552
+> Name: petal_length, dtype: float64
+> ```
+>
+> Read it in three steps:
+> 1. `df.groupby('species')` **splits** the rows into groups by species, as if you made the three filtered sheets yourself.
+> 2. `['petal_length']` selects the petal length column in every group.
+> 3. `.mean()` **averages** each group and **combines** the results into one small table.
+>
+> These are the same numbers we computed by hand above. **In Excel:** this is a *Pivot Table* with Rows = species and Values = Average of petal_length.
+>
+> The result is a Series: `averages.index` holds the species names and `averages.values` holds the averages, so you can plot it directly:
+>
+> ```python
+> plt.bar(averages.index, averages.values)
+> ```
+>
+> `groupby` is one of the most-used Pandas operations in real data work. Use it once you understand what it does for you: the filter-then-average steps from this section.
+
+---
+
+## 8. Pandas vs Excel — Summary
+
+| What we did | Pandas / Matplotlib | Excel |
+|---|---|---|
+| Open the file | `df = pd.read_csv('iris.csv')` | File → Open |
+| Look at the first rows | `df.head()` | Scroll to the top |
+| Select a column | `df['petal_length']` | Click column header C |
+| Keep only one species | `df[df['species'] == 'setosa']` | AutoFilter on column E |
+| Average of a column | `setosa['petal_length'].mean()` | `=AVERAGE(C:C)` / `=AVERAGEIF(...)` |
+| Average per category (shortcut) | `df.groupby('species')['petal_length'].mean()` | Pivot Table |
+| Histogram | `plt.hist(column, bins=20)` | Insert → Histogram |
+| Scatter | `plt.scatter(col_x, col_y)` | Insert → Scatter |
+| Bar chart | `plt.bar(names, values)` | Insert → Column Chart |
+| Save the chart | `plt.savefig('file.png')` | Right-click chart → Save as Picture |
+
+| Plot | Data | Question it answers |
+|------|------|---------------------|
+| Histogram | `petal_length` | What petal lengths occur, and how often? (two peaks → hidden groups) |
+| Scatter | `petal_length` vs `petal_width` | How do two measurements of the same flower relate? |
+| Bar | average `petal_length` per species | How do the categories compare? |
+
+---
+*© 2026 Levent Albayrak. Distributed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*

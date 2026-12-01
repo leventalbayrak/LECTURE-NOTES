@@ -25,6 +25,7 @@
 17. [Bar Plot](#17-bar-plot)
 18. [Histogram](#18-histogram)
 19. [Matplotlib Quick Reference](#19-matplotlib-quick-reference)
+20. [Complete Example — Pandas + Matplotlib Together](#complete-example--pandas--matplotlib-together)
 
 ---
 
