@@ -52,8 +52,9 @@ plt.savefig('iris_scatter_species.png')
 plt.clf()
 
 # ---------------------------------------------------------------
-# 3. Bar plot: one value per category (average petal length per species)
+# 3. Box plot: compare the spread of petal length across species
 # ---------------------------------------------------------------
+# One number per species first: the average
 setosa_avg     = setosa['petal_length'].mean()
 versicolor_avg = versicolor['petal_length'].mean()
 virginica_avg  = virginica['petal_length'].mean()
@@ -62,19 +63,20 @@ print("setosa:", setosa_avg)
 print("versicolor:", versicolor_avg)
 print("virginica:", virginica_avg)
 
-species  = ['setosa', 'versicolor', 'virginica']
-averages = [setosa_avg, versicolor_avg, virginica_avg]
-
-plt.bar(species, averages)
-plt.title('Average Petal Length by Species')
-plt.xlabel('Species')
-plt.ylabel('Average petal length (cm)')
-plt.savefig('iris_bar.png')
-plt.clf()
-
 # Shortcut: groupby does "filter each species, then average" in one line
 # (Excel: Pivot Table, Rows = species, Values = Average of petal_length)
-averages_shortcut = df.groupby('species')['petal_length'].mean()
-print(averages_shortcut)
+averages = df.groupby('species')['petal_length'].mean()
+print(averages)
 
-print("Saved: iris_histogram.png, iris_scatter.png, iris_scatter_species.png, iris_bar.png")
+# An average hides the spread, so plot ALL values of each species as a box
+plt.boxplot([setosa['petal_length'],
+             versicolor['petal_length'],
+             virginica['petal_length']])
+plt.xticks([1, 2, 3], ['setosa', 'versicolor', 'virginica'])   # name the boxes
+plt.title('Petal Length by Species')
+plt.xlabel('Species')
+plt.ylabel('Petal length (cm)')
+plt.savefig('iris_boxplot.png')
+plt.clf()
+
+print("Saved: iris_histogram.png, iris_scatter.png, iris_scatter_species.png, iris_boxplot.png")

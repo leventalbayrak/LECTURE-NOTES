@@ -12,7 +12,7 @@
 4. [Histogram — Distribution of Petal Length](#4-histogram--distribution-of-petal-length)
 5. [Scatter Plot — Petal Length vs Petal Width](#5-scatter-plot--petal-length-vs-petal-width)
 6. [Scatter Plot — One Color per Species](#6-scatter-plot--one-color-per-species)
-7. [Bar Plot — Average Petal Length per Species](#7-bar-plot--average-petal-length-per-species)
+7. [Box Plot — Petal Length per Species](#7-box-plot--petal-length-per-species)
 8. [Pandas vs Excel — Summary](#8-pandas-vs-excel--summary)
 
 ---
@@ -168,9 +168,11 @@ Calling `plt.scatter` three times before saving draws three groups of dots on th
 
 ---
 
-## 7. Bar Plot — Average Petal Length per Species
+## 7. Box Plot — Petal Length per Species
 
-Question: *"What is the average petal length of each species?"* That is one number per category, so we use a **bar plot**.
+Question: *"How do the petal lengths of the three species compare?"*
+
+### First try: one average per species
 
 We already have the three filtered sheets from section 6. Select the petal length column of each and take the average:
 
@@ -193,29 +195,7 @@ virginica: 5.5520000000000005
 
 (The `...0002` at the end is normal floating-point rounding. Use `round(setosa_avg, 2)` if you want `1.46`.)
 
-**In Excel:** filter the sheet to *setosa*, then type `=AVERAGE(C:C)` (or in one step without filtering: `=AVERAGEIF(E:E, "setosa", C:C)`). Repeat for the other two species. You end up with a small table of three names and three averages.
-
-We build that small table as two Python lists and plot it:
-
-```python
-species  = ['setosa', 'versicolor', 'virginica']
-averages = [setosa_avg, versicolor_avg, virginica_avg]
-
-plt.bar(species, averages)
-plt.title('Average Petal Length by Species')
-plt.xlabel('Species')
-plt.ylabel('Average petal length (cm)')
-plt.savefig('iris_bar.png')
-plt.clf()
-```
-
-Result (`iris_bar.png`):
-
-![Bar plot of average petal length per species](images/iris_bar.png)
-
-**In Excel:** select the small 3-row table and choose *Insert → Column Chart*.
-
-**What you see:** virginica has the longest petals and setosa by far the shortest. You could reorder the bars and the meaning would not change. That is the bar plot vs histogram difference from `plots.md`.
+**In Excel:** filter the sheet to *setosa*, then type `=AVERAGE(C:C)` (or in one step without filtering: `=AVERAGEIF(E:E, "setosa", C:C)`). Repeat for the other two species.
 
 > **Shortcut: `groupby`**
 >
@@ -242,13 +222,49 @@ Result (`iris_bar.png`):
 >
 > These are the same numbers we computed by hand above. **In Excel:** this is a *Pivot Table* with Rows = species and Values = Average of petal_length.
 >
-> The result is a Series: `averages.index` holds the species names and `averages.values` holds the averages, so you can plot it directly:
->
-> ```python
-> plt.bar(averages.index, averages.values)
-> ```
->
-> `groupby` is one of the most-used Pandas operations in real data work. Use it once you understand what it does for you: the filter-then-average steps from this section.
+> `groupby` is one of the most-used Pandas operations in real data work. Use it once you understand what it does for you: the filter-then-average steps above.
+
+### Why one number is not enough
+
+An average squeezes 50 flowers into one number. It does not tell you whether all setosa petals are about 1.5 cm, or whether some are 0.5 cm and others 2.5 cm. It also cannot tell you whether the longest versicolor petals are longer than the shortest virginica petals. To compare groups properly, we want to see the **spread** of each group, not only its middle.
+
+A bar plot of the three averages would hide all of that. Bar plots are for values that really are one number per category, like sales per console. For many measurements per category, use a **box plot**.
+
+### The box plot
+
+A box plot summarizes all the values of a group in one picture. We give `plt.boxplot` a list with one column per group:
+
+```python
+plt.boxplot([setosa['petal_length'],
+             versicolor['petal_length'],
+             virginica['petal_length']])
+plt.xticks([1, 2, 3], ['setosa', 'versicolor', 'virginica'])   # name the boxes
+plt.title('Petal Length by Species')
+plt.xlabel('Species')
+plt.ylabel('Petal length (cm)')
+plt.savefig('iris_boxplot.png')
+plt.clf()
+```
+
+Matplotlib numbers the boxes 1, 2, 3 from left to right. `plt.xticks([1, 2, 3], [...])` replaces those numbers with the species names.
+
+Result (`iris_boxplot.png`):
+
+![Box plot of petal length per species](images/iris_boxplot.png)
+
+**How to read a box plot:**
+- The **orange line** inside the box is the **median**: half of the flowers are below it, half above.
+- The **box** holds the middle 50% of the flowers. The bottom edge is the 25% mark, the top edge is the 75% mark. A tall box means the values are spread out; a short box means they are close together.
+- The **whiskers** (the lines above and below the box) reach the smallest and largest values that are still "normal".
+- The **circles** are **outliers**: single flowers that are unusually far from the rest of their group.
+
+**In Excel:** select the data and choose *Insert → Statistic Chart → Box and Whisker* (Excel 2016 and newer).
+
+**What you see:**
+- Setosa has a tiny box around 1.5 cm. All setosa petals are short and almost the same length, with a few outliers at 1.0, 1.1 and 1.9 cm.
+- Versicolor (about 3–5 cm) and virginica (about 4.5–7 cm) are much longer and more spread out.
+- Setosa's box is far below the others with a big gap. That gap is the empty space between 2 and 3 cm in the histogram.
+- The top whisker of versicolor (5.1 cm) is higher than the bottom whisker of virginica (4.5 cm). Their ranges overlap, which is why their dots overlap in the scatter plot. Three averages in a bar plot would never have shown you this.
 
 ---
 
@@ -264,14 +280,14 @@ Result (`iris_bar.png`):
 | Average per category (shortcut) | `df.groupby('species')['petal_length'].mean()` | Pivot Table |
 | Histogram | `plt.hist(column, bins=20)` | Insert → Histogram |
 | Scatter | `plt.scatter(col_x, col_y)` | Insert → Scatter |
-| Bar chart | `plt.bar(names, values)` | Insert → Column Chart |
+| Box plot | `plt.boxplot([col1, col2, col3])` | Insert → Box and Whisker |
 | Save the chart | `plt.savefig('file.png')` | Right-click chart → Save as Picture |
 
 | Plot | Data | Question it answers |
 |------|------|---------------------|
 | Histogram | `petal_length` | What petal lengths occur, and how often? (two peaks → hidden groups) |
 | Scatter | `petal_length` vs `petal_width` | How do two measurements of the same flower relate? |
-| Bar | average `petal_length` per species | How do the categories compare? |
+| Box plot | `petal_length` per species | How do the groups compare, including their spread? |
 
 ---
 *© 2026 Levent Albayrak. Distributed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*
