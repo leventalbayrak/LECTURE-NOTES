@@ -11,8 +11,7 @@
 3. [Loading the Sheet](#3-loading-the-sheet)
 4. [Line Plot — One Year, Month by Month](#4-line-plot--one-year-month-by-month)
 5. [Line Plot — Total Passengers per Year](#5-line-plot--total-passengers-per-year)
-6. [Bar Plot — Average Passengers per Month](#6-bar-plot--average-passengers-per-month)
-7. [Pandas vs Excel — Summary](#7-pandas-vs-excel--summary)
+6. [Pandas vs Excel — Summary](#6-pandas-vs-excel--summary)
 
 ---
 
@@ -21,6 +20,8 @@
 A line plot needs **one value that changes over time**. The Iris data (`iris_example.md`) has no time column: 150 flowers were measured once, not followed over time. Drawing a line through them would connect flowers that have nothing to do with each other.
 
 So for line plots we use a different real data set: the number of airline passengers (in thousands) for every month from January 1949 to December 1960. That is 12 years × 12 months = 144 rows.
+
+Notice that every column here is about **time** (year, month) or a value measured over time (passengers). So the right plot for this data is always a **line plot**. A bar plot needs categories whose order does not matter, like the game consoles in `pandas_matplotlib.md`. Putting months on bars would make a line plot drawn with bars, because the calendar order matters.
 
 The full runnable script is `code/flights_plots.py`.
 
@@ -217,70 +218,7 @@ Result (`flights_yearly_line.png`):
 
 ---
 
-## 6. Bar Plot — Average Passengers per Month
-
-Question: *"Which month is the busiest, on average over all 12 years?"* We want **one number per category**, where the category is the month. That is a **bar plot**.
-
-This is different from the line plot in section 4. There we followed **one year** through time. Here every bar is a summary of the same month across all 12 years (all Januaries, all Februaries, ...), and we compare those summaries side by side.
-
-**In Excel** you would filter column B to *January*, type `=AVERAGE(C:C)`, write the number down, and repeat for every month. Or in one formula per month: `=AVERAGEIF(B:B, "January", C:C)`.
-
-In Python, the same thing with a loop:
-
-```python
-months = ['January', 'February', 'March', 'April', 'May', 'June',
-          'July', 'August', 'September', 'October', 'November', 'December']
-month_averages = []
-
-for month in months:
-    rows_of_month = df[df['month'] == month]          # filter: this month, all 12 years
-    average = rows_of_month['passengers'].mean()      # average its passengers column
-    month_averages.append(average)
-    print(month, round(average, 1))
-```
-
-Output:
-```
-January 241.8
-February 235.0
-March 270.2
-April 267.1
-May 271.8
-June 311.7
-July 351.3
-August 351.1
-September 302.4
-October 266.6
-November 232.8
-December 261.8
-```
-
-We write the month names out by hand so the bars appear in calendar order. `months` and `month_averages` are now the small two-column table you would build in Excel. Plot it:
-
-```python
-plt.bar(months, month_averages)
-plt.title('Average Passengers per Month (1949-1960)')
-plt.xlabel('Month')
-plt.ylabel('Average passengers (thousands)')
-plt.xticks(rotation=45)
-plt.tight_layout()
-plt.savefig('flights_month_bar.png')
-plt.clf()
-```
-
-Result (`flights_month_bar.png`):
-
-![Bar plot of average passengers per month](images/flights_month_bar.png)
-
-**In Excel:** select the small 12-row table and choose *Insert → Column Chart*.
-
-**What you see:** July and August are the busiest months (about 350 thousand passengers on average), and November and February are the quietest (about 235 thousand). This is the seasonality from section 4, but now it is averaged over 12 years instead of shown for one year.
-
-> **`groupby` gotcha:** `df.groupby('month')['passengers'].mean()` gives the same 12 averages, but **sorted alphabetically** (April, August, December, ...). Pandas does not know that month names have a calendar order. That is one more reason to understand the loop version: there you decide the order yourself.
-
----
-
-## 7. Pandas vs Excel — Summary
+## 6. Pandas vs Excel — Summary
 
 | What we did | Pandas / Matplotlib | Excel |
 |---|---|---|
@@ -290,15 +228,12 @@ Result (`flights_month_bar.png`):
 | Total of a column | `rows_of_year['passengers'].sum()` | `=SUM(C2:C13)` / `=SUMIF(...)` |
 | Repeat for every year | `for year in range(1949, 1961):` | Copy the formula down 12 rows |
 | Total per year (shortcut) | `df.groupby('year')['passengers'].sum()` | Pivot Table |
-| Average of a column | `rows_of_month['passengers'].mean()` | `=AVERAGEIF(B:B, "January", C:C)` |
 | Line chart | `plt.plot(x, y, marker='o')` | Insert → Line Chart |
-| Bar chart | `plt.bar(names, values)` | Insert → Column Chart |
 
 | Plot | Data | Question it answers |
 |------|------|---------------------|
 | Line (1960) | `passengers` per `month` | How does traffic change within a year? (seasonality) |
 | Line (yearly) | total `passengers` per `year` | How does traffic change over the years? (growth) |
-| Bar | average `passengers` per `month` | Which month is busiest? (one number per category) |
 
 ---
 *© 2026 Levent Albayrak. Distributed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).*

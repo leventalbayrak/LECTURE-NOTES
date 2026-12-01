@@ -12,8 +12,9 @@
 4. [Histogram — Distribution of Petal Length](#4-histogram--distribution-of-petal-length)
 5. [Scatter Plot — Petal Length vs Petal Width](#5-scatter-plot--petal-length-vs-petal-width)
 6. [Scatter Plot — One Color per Species](#6-scatter-plot--one-color-per-species)
-7. [Box Plot — Petal Length per Species](#7-box-plot--petal-length-per-species)
-8. [Pandas vs Excel — Summary](#8-pandas-vs-excel--summary)
+7. [Histogram — One Color per Species](#7-histogram--one-color-per-species)
+8. [Box Plot — Petal Length per Species](#8-box-plot--petal-length-per-species)
+9. [Pandas vs Excel — Summary](#9-pandas-vs-excel--summary)
 
 ---
 
@@ -168,7 +169,43 @@ Calling `plt.scatter` three times before saving draws three groups of dots on th
 
 ---
 
-## 7. Box Plot — Petal Length per Species
+## 7. Histogram — One Color per Species
+
+The histogram in section 4 showed two peaks, and the scatter plot in section 6 told us why. Now we put the species colors on the histogram too. We reuse the three filtered sheets from section 6 and draw one histogram per species on the same plot:
+
+```python
+plt.hist(setosa['petal_length'], bins=24, range=(1, 7), alpha=0.5, label='setosa')
+plt.hist(versicolor['petal_length'], bins=24, range=(1, 7), alpha=0.5, label='versicolor')
+plt.hist(virginica['petal_length'], bins=24, range=(1, 7), alpha=0.5, label='virginica')
+
+plt.title('Iris Petal Lengths by Species')
+plt.xlabel('Petal length (cm)')
+plt.ylabel('Number of flowers')
+plt.legend()
+plt.savefig('iris_histogram_species.png')
+plt.clf()
+```
+
+It works like the colored scatter: three `plt.hist` calls before saving give three colors on one plot. Two new options:
+- `range=(1, 7)` gives **all three histograms the same bins**: 24 bins from 1 cm to 7 cm, each 0.25 cm wide. Without it, each species picks its own bins from its own smallest and largest value. The bars would have different widths and would not line up.
+- `alpha=0.5` makes the bars **50% see-through**, so where two species overlap you can still see both. `alpha` goes from 0 (invisible) to 1 (solid, the default).
+
+Result (`iris_histogram_species.png`):
+
+![Histogram of petal length, colored by species](images/iris_histogram_species.png)
+
+**In Excel:** this is like making three histograms (one per filtered species) and stacking them on top of each other with the fill transparency set to 50%. Excel makes this awkward. In Python it is three lines.
+
+**What you see:**
+- The **left peak** from section 4 is entirely **setosa** (blue).
+- The **right peak** is **versicolor** (orange) and **virginica** (green) next to each other.
+- Between about 4.5 and 5.2 cm the orange and green bars overlap. The mixed olive color shows flowers of both species with the same petal length. Petal length alone cannot tell those flowers apart.
+
+The plain histogram showed *that* there are hidden groups. Adding the species colors shows *which* groups they are.
+
+---
+
+## 8. Box Plot — Petal Length per Species
 
 Question: *"How do the petal lengths of the three species compare?"*
 
@@ -268,7 +305,7 @@ Result (`iris_boxplot.png`):
 
 ---
 
-## 8. Pandas vs Excel — Summary
+## 9. Pandas vs Excel — Summary
 
 | What we did | Pandas / Matplotlib | Excel |
 |---|---|---|
@@ -279,6 +316,7 @@ Result (`iris_boxplot.png`):
 | Average of a column | `setosa['petal_length'].mean()` | `=AVERAGE(C:C)` / `=AVERAGEIF(...)` |
 | Average per category (shortcut) | `df.groupby('species')['petal_length'].mean()` | Pivot Table |
 | Histogram | `plt.hist(column, bins=20)` | Insert → Histogram |
+| Same bins, see-through bars | `plt.hist(..., range=(1, 7), alpha=0.5)` | Axis bin options, fill transparency |
 | Scatter | `plt.scatter(col_x, col_y)` | Insert → Scatter |
 | Box plot | `plt.boxplot([col1, col2, col3])` | Insert → Box and Whisker |
 | Save the chart | `plt.savefig('file.png')` | Right-click chart → Save as Picture |
@@ -286,6 +324,7 @@ Result (`iris_boxplot.png`):
 | Plot | Data | Question it answers |
 |------|------|---------------------|
 | Histogram | `petal_length` | What petal lengths occur, and how often? (two peaks → hidden groups) |
+| Histogram by species | `petal_length` per species | Which species make up each peak? |
 | Scatter | `petal_length` vs `petal_width` | How do two measurements of the same flower relate? |
 | Box plot | `petal_length` per species | How do the groups compare, including their spread? |
 

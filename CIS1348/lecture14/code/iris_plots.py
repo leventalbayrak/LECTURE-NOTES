@@ -51,6 +51,18 @@ plt.legend()
 plt.savefig('iris_scatter_species.png')
 plt.clf()
 
+# Histogram again, one color per species (same filtered sheets)
+# range=(1, 7) gives all three the same bins, alpha=0.5 makes bars see-through
+plt.hist(setosa['petal_length'], bins=24, range=(1, 7), alpha=0.5, label='setosa')
+plt.hist(versicolor['petal_length'], bins=24, range=(1, 7), alpha=0.5, label='versicolor')
+plt.hist(virginica['petal_length'], bins=24, range=(1, 7), alpha=0.5, label='virginica')
+plt.title('Iris Petal Lengths by Species')
+plt.xlabel('Petal length (cm)')
+plt.ylabel('Number of flowers')
+plt.legend()
+plt.savefig('iris_histogram_species.png')
+plt.clf()
+
 # ---------------------------------------------------------------
 # 3. Box plot: compare the spread of petal length across species
 # ---------------------------------------------------------------
@@ -79,4 +91,4 @@ plt.ylabel('Petal length (cm)')
 plt.savefig('iris_boxplot.png')
 plt.clf()
 
-print("Saved: iris_histogram.png, iris_scatter.png, iris_scatter_species.png, iris_boxplot.png")
+print("Saved: iris_histogram.png, iris_scatter.png, iris_scatter_species.png, iris_histogram_species.png, iris_boxplot.png")

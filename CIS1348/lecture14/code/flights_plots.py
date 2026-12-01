@@ -52,27 +52,4 @@ plt.clf()
 yearly = df.groupby('year')['passengers'].sum()
 print(yearly)
 
-# ---------------------------------------------------------------
-# 3. Bar plot: one number per category (average passengers per month)
-#    "Which month is the busiest, averaged over all 12 years?"
-# ---------------------------------------------------------------
-months = ['January', 'February', 'March', 'April', 'May', 'June',
-          'July', 'August', 'September', 'October', 'November', 'December']
-month_averages = []
-
-for month in months:
-    rows_of_month = df[df['month'] == month]            # filter: this month, all 12 years
-    average = rows_of_month['passengers'].mean()        # average its passengers column
-    month_averages.append(average)
-    print(month, round(average, 1))
-
-plt.bar(months, month_averages)
-plt.title('Average Passengers per Month (1949-1960)')
-plt.xlabel('Month')
-plt.ylabel('Average passengers (thousands)')
-plt.xticks(rotation=45)
-plt.tight_layout()
-plt.savefig('flights_month_bar.png')
-plt.clf()
-
-print("Saved: flights_1960_line.png, flights_yearly_line.png, flights_month_bar.png")
+print("Saved: flights_1960_line.png, flights_yearly_line.png")
