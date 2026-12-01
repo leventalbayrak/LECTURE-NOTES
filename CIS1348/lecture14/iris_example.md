@@ -91,6 +91,10 @@ plt.savefig('iris_histogram.png')
 plt.clf()
 ```
 
+Result (`iris_histogram.png`):
+
+![Histogram of iris petal lengths](images/iris_histogram.png)
+
 **In Excel:** `df['petal_length']` is clicking the column header to select column C. `plt.hist(...)` is *Insert → Chart → Histogram* with that column selected. `bins=20` is like setting *Number of bins = 20* in the axis options.
 
 **What you see:** two separate peaks. There is a tall, narrow peak around 1.5 cm and a wide one around 4–6 cm, with a gap between 2 and 3 cm where there are no flowers at all. This is the "hidden groups" idea from the highway-speed example in `plots.md`: the histogram shows at least two kinds of flowers, and we never told it about species. We will find out which ones in the next plot.
@@ -111,6 +115,10 @@ plt.ylabel('Petal width (cm)')
 plt.savefig('iris_scatter.png')
 plt.clf()
 ```
+
+Result (`iris_scatter.png`):
+
+![Scatter plot of petal length vs petal width](images/iris_scatter.png)
 
 **In Excel:** select columns C and D together, then *Insert → Scatter*. Row 2 becomes one dot, row 3 another dot, and so on. Pandas pairs the two columns row by row in exactly the same way.
 
@@ -147,6 +155,10 @@ plt.legend()                       # the box that explains the colors
 plt.savefig('iris_scatter_species.png')
 plt.clf()
 ```
+
+Result (`iris_scatter_species.png`):
+
+![Scatter plot of petal length vs petal width, colored by species](images/iris_scatter_species.png)
 
 Calling `plt.scatter` three times before saving draws three groups of dots on the same plot. Matplotlib gives each call a different color automatically. `label=` names each group, and `plt.legend()` shows those names.
 
@@ -196,6 +208,10 @@ plt.ylabel('Average petal length (cm)')
 plt.savefig('iris_bar.png')
 plt.clf()
 ```
+
+Result (`iris_bar.png`):
+
+![Bar plot of average petal length per species](images/iris_bar.png)
 
 **In Excel:** select the small 3-row table and choose *Insert → Column Chart*.
 

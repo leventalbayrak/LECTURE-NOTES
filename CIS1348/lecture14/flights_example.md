@@ -111,6 +111,10 @@ plt.savefig('flights_1960_line.png')
 plt.clf()
 ```
 
+Result (`flights_1960_line.png`):
+
+![Line plot of airline passengers per month in 1960](images/flights_1960_line.png)
+
 `marker='o'` draws a dot on each month, so you can see the actual measurements and not only the line between them.
 
 **In Excel:** select columns B and C of the filtered rows, then *Insert → Line Chart*.
@@ -167,6 +171,10 @@ plt.ylabel('Passengers (thousands)')
 plt.savefig('flights_yearly_line.png')
 plt.clf()
 ```
+
+Result (`flights_yearly_line.png`):
+
+![Line plot of total airline passengers per year, 1949-1960](images/flights_yearly_line.png)
 
 **What you see:** the line climbs every single year. Air travel almost quadrupled in 12 years, from about 1.5 million to 5.7 million passengers.
 
